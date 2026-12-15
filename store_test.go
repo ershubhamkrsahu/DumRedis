@@ -1,12 +1,13 @@
 package main
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 )
 
 func TestKeys_ReturnsAllKeysSorted(t *testing.T) {
-	store := NewStore()
+	store := NewStore(5)
 	store.Set("delta", "4")
 	store.Set("bravo", "2")
 	store.Set("alpha", "1")
@@ -21,7 +22,7 @@ func TestKeys_ReturnsAllKeysSorted(t *testing.T) {
 }
 
 func TestKeys_EmptyStore(t *testing.T) {
-	store := NewStore()
+	store := NewStore(5)
 	got := store.Keys()
 
 	if len(got) != 0 {
@@ -29,8 +30,16 @@ func TestKeys_EmptyStore(t *testing.T) {
 	}
 }
 
+func TestSetGet_EmptyKeys(t *testing.T) {
+	store := NewStore(5)
+
+	if _, err := store.Get(""); err == nil || !errors.Is(err, ErrEmptyKey) {
+		t.Error("Get() failed")
+	}
+}
+
 func TestSetGet_RoundTrip(t *testing.T) {
-	store := NewStore()
+	store := NewStore(5)
 
 	store.Set("hello", "world")
 
@@ -42,8 +51,28 @@ func TestSetGet_RoundTrip(t *testing.T) {
 	}
 }
 
+func TestSet_ExceedCapacity(t *testing.T) {
+	store := NewStore(2)
+
+	if err := store.Set("a", "1"); err != nil {
+		t.Error("Get() failed")
+	}
+
+	if err := store.Set("b", "2"); err != nil {
+		t.Error("Get() failed")
+	}
+
+	if err := store.Set("b", "4"); err != nil {
+		t.Error("Get() failed")
+	}
+
+	if err := store.Set("c", "2"); !errors.Is(err, ErrCapExceeded) {
+		t.Error("Get() failed")
+	}
+}
+
 // Table driven tests
-func TestMain(t *testing.T) {
+func TestDelete(t *testing.T) {
 	tests := []struct {
 		name      string
 		setup     map[string]string
@@ -58,7 +87,7 @@ func TestMain(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			store := NewStore()
+			store := NewStore(5)
 			for k, v := range tc.setup {
 				store.Set(k, v)
 			}
