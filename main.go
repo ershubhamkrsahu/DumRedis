@@ -2,10 +2,18 @@ package main
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 )
 
 type Store struct {
 	data map[string]string
+}
+
+func (s *Store) Keys() []string {
+	keys := slices.Collect(maps.Keys(s.data))
+	slices.Sort(keys)
+	return keys
 }
 
 func (s *Store) Get(key string) (string, bool) {
