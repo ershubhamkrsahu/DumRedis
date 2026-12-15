@@ -34,11 +34,11 @@ func TestSetGet_RoundTrip(t *testing.T) {
 
 	store.Set("hello", "world")
 
-	if value, exists := store.Get("hello"); !exists || value != "world" {
+	if value, err := store.Get("hello"); err != nil || value != "world" {
 		t.Error("Get() failed")
 	}
-	if value, exists := store.Get("missing"); exists || value != "" {
-		t.Error("Set() failed")
+	if value, err := store.Get("missing"); err == nil || value != "" {
+		t.Error("Get() failed")
 	}
 }
 
@@ -69,7 +69,7 @@ func TestMain(t *testing.T) {
 				t.Errorf("after Delete(%q): Len() = %d, want %d", tc.deleteKey, got, tc.wantLen)
 			}
 
-			if _, ok := store.Get(tc.deleteKey); ok {
+			if _, err := store.Get(tc.deleteKey); err == nil {
 				t.Errorf("after Delete(%q): key still present", tc.deleteKey)
 			}
 

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 )
@@ -21,9 +22,12 @@ func (s *Store) Keys() []string {
 	return keys
 }
 
-func (s *Store) Get(key string) (string, bool) {
+func (s *Store) Get(key string) (string, error) {
 	value, exists := s.data[key]
-	return value, exists
+	if !exists {
+		return "", fmt.Errorf("key '%s' does not exist", key)
+	}
+	return value, nil
 }
 
 func (s *Store) Set(key, value string) {

@@ -1,6 +1,8 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+)
 
 func main() {
 	s := NewStore()
@@ -8,7 +10,14 @@ func main() {
 	s.Set("a", "42")
 	s.Set("b", "72")
 
-	value, _ := s.Get("a")
+	s.Delete("a")
+
+	value, err := s.Get("a")
+
+	if err != nil {
+		fmt.Println(err)
+	}
+
 	fmt.Println(value)
 
 	fmt.Println("DumGoKV - Go Key value store project")
