@@ -11,8 +11,16 @@ type Store struct {
 }
 
 func (s *Store) Keys() []string {
+	// keys := make([]string, 0, len(s.data))
+
+	// for k := range s.data {
+	// 	keys = append(keys, k)
+	// }
 	keys := slices.Collect(maps.Keys(s.data))
+
+	// sort.Strings(keys)
 	slices.Sort(keys)
+
 	return keys
 }
 
