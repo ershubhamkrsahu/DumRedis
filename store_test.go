@@ -19,3 +19,60 @@ func TestKeys_ReturnsAllKeysSorted(t *testing.T) {
 		t.Errorf("Keys() = %v, want %v", got, want)
 	}
 }
+
+func TestKeys_EmptyStore(t *testing.T) {
+	store := NewStore()
+	got := store.Keys()
+
+	if len(got) != 0 {
+		t.Errorf("Keys() on empty store = %v, want empty slice", got)
+	}
+}
+
+func TestSetGet_RoundTrip(t *testing.T) {
+	store := NewStore()
+
+	store.Set("hello", "world")
+
+	if value, exists := store.Get("hello"); !exists || value != "world" {
+		t.Error("Get() failed")
+	}
+	if value, exists := store.Get("missing"); exists || value != "" {
+		t.Error("Set() failed")
+	}
+}
+
+// Table driven tests
+func TestMain(t *testing.T) {
+	tests := []struct {
+		name      string
+		setup     map[string]string
+		deleteKey string
+		wantLen   int
+	}{
+		{"deletes existing key", map[string]string{"a": "1", "b": "2"}, "a", 1},
+		{"no-op on missing key", map[string]string{"a": "1"}, "x", 1},
+		{"no-op on empty store", map[string]string{}, "x", 0},
+		{"deletes last remaining key", map[string]string{"only": "value"}, "only", 0},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			store := NewStore()
+			for k, v := range tc.setup {
+				store.Set(k, v)
+			}
+
+			store.Delete(tc.deleteKey)
+
+			if got := store.Len(); got != tc.wantLen {
+				t.Errorf("after Delete(%q): Len() = %d, want %d", tc.deleteKey, got, tc.wantLen)
+			}
+
+			if _, ok := store.Get(tc.deleteKey); ok {
+				t.Errorf("after Delete(%q): key still present", tc.deleteKey)
+			}
+
+		})
+	}
+}

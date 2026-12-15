@@ -9,3 +9,7 @@ I implemented a string key-value store backed by a Go map. I can set, get, and d
 ## Listing keys
 
 I added a way to list all keys in sorted order, so the result is predictable despite Go map iteration order. I also added a test for the ordering and initialized the Go module.
+
+## Store implementation and coverage
+
+I moved the store implementation into its own file and added `Len()` to report how many keys it holds. I expanded the tests to cover empty key lists, setting and getting values, and deleting existing or missing keys.
