@@ -21,3 +21,7 @@ I added a configurable maximum number of keys and errors for empty keys, missing
 ## Encoded values and expiring keys
 
 I added a helper that stores values as Base64 text and a separate store that expires keys after a configured duration. The TTL store removes expired keys when I try to read them, and I added tests for reads before and after expiry.
+
+## Store packages and shared interface
+
+I moved the regular and TTL stores into separate packages and defined a shared `Storer` interface so the same helper can use either implementation. I updated the example to use both stores and moved their tests alongside the implementations.

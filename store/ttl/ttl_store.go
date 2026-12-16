@@ -1,6 +1,7 @@
-package main
+package ttl
 
 import (
+	"dumredis/store"
 	"time"
 )
 
@@ -24,7 +25,7 @@ func NewTTLStore(ttl time.Duration) *TTLStore {
 
 func (t *TTLStore) Set(key string, value string) error {
 	if key == "" {
-		return ErrEmptyKey
+		return store.ErrEmptyKey
 	}
 	// Insert the ttlEntry
 	t.data[key] = ttlEntry{
@@ -37,7 +38,7 @@ func (t *TTLStore) Set(key string, value string) error {
 
 func (t *TTLStore) Get(key string) (string, error) {
 	if key == "" {
-		return "", ErrEmptyKey
+		return "", store.ErrEmptyKey
 	}
 
 	entry, ok := t.data[key]
@@ -46,7 +47,7 @@ func (t *TTLStore) Get(key string) (string, error) {
 		// delete on demand
 		delete(t.data, key)
 
-		return "", ErrKeyNotExists
+		return "", store.ErrKeyNotExists
 	}
 
 	return entry.value, nil
