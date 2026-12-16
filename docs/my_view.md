@@ -25,3 +25,7 @@ I added a helper that stores values as Base64 text and a separate store that exp
 ## Store packages and shared interface
 
 I moved the regular and TTL stores into separate packages and defined a shared `Storer` interface so the same helper can use either implementation. I updated the example to use both stores and moved their tests alongside the implementations.
+
+## Logging middleware
+
+I added logging middleware around the key-value store so operations such as get, set, delete, key listing, and length checks are logged while the middleware still satisfies the shared store interface.

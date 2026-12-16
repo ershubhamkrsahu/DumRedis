@@ -3,29 +3,24 @@ package main
 import (
 	"dumredis/store"
 	"dumredis/store/kv"
-	"dumredis/store/ttl"
 	"encoding/base64"
 	"fmt"
-	"time"
 )
 
 func main() {
-	keyValueStore := kv.NewStore(20)
-	encrypted, err := SetKeyWithEncryption(keyValueStore, "a", "hey you can see me")
+	s := CreateStore()
+	encrypted, err := SetKeyWithEncryption(s, "a", "hey you can see me")
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 	fmt.Println(encrypted)
+}
 
-	ttlStore := ttl.NewTTLStore(2 * time.Second)
-	encryptedTTLValue, err := SetKeyWithEncryption(ttlStore, "b", "a ttl encrypted message")
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	fmt.Println(encryptedTTLValue)
-	fmt.Println("DumGoKV - Go Key value store project")
+func CreateStore() store.Storer {
+	keyValueStore := kv.NewStore(20)
+	logger := NewLoggingMiddleware(keyValueStore)
+	return logger
 }
 
 func SetKeyWithEncryption(store store.Storer, key, val string) (string, error) {
@@ -33,5 +28,9 @@ func SetKeyWithEncryption(store store.Storer, key, val string) (string, error) {
 	if err := store.Set(key, encoded); err != nil {
 		return "", err
 	}
+
+	store.Len()
+	store.Get("key")
+
 	return store.Get(key)
 }
