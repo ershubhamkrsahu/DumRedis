@@ -1,33 +1,34 @@
 package main
 
 import (
+	"encoding/base64"
 	"fmt"
 )
 
 func main() {
-	s := NewStore(2)
-
-	err := s.Set("a", "42")
+	keyValueStore := NewStore(20)
+	encrypted, err := SetKeyWithEncryption(*keyValueStore, "a", "hey you can see me")
 	if err != nil {
 		fmt.Println(err)
+		return
 	}
+	fmt.Println(encrypted)
 
-	err1 := s.Set("b", "72")
-	if err1 != nil {
-		fmt.Println(err1)
-	}
-
-	// s.Delete("a")
-
-	if err := s.Set("c", "2"); err != nil {
-		fmt.Println(err)
-	}
-
-	value, err := s.Get("b")
-	if err != nil {
-		fmt.Println(err)
-	}
-	fmt.Println(value)
+	// ttlStore := NewTTLStore(2 * time.Second)
+	// encryptedTTLValue, err := SetKeyWithEncryption(*ttlStore, "a", "hey you can see me")
+	// if err != nil {
+	// 	fmt.Println(err)
+	// 	return
+	// }
+	// fmt.Println(encryptedTTLValue)
 
 	fmt.Println("DumGoKV - Go Key value store project")
+}
+
+func SetKeyWithEncryption(store Store, key, val string) (string, error) {
+	encoded := base64.StdEncoding.EncodeToString([]byte(val))
+	if err := store.Set(key, encoded); err != nil {
+		return "", err
+	}
+	return store.Get(key)
 }

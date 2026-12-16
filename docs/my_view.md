@@ -17,3 +17,7 @@ I moved the store implementation into its own file and added `Len()` to report h
 ## Capacity and key validation
 
 I added a configurable maximum number of keys and errors for empty keys, missing keys, and attempts to exceed capacity. I added tests for empty key validation and capacity limits.
+
+## Encoded values and expiring keys
+
+I added a helper that stores values as Base64 text and a separate store that expires keys after a configured duration. The TTL store removes expired keys when I try to read them, and I added tests for reads before and after expiry.

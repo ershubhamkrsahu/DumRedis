@@ -32,7 +32,6 @@ func (s *Store) Get(key string) (string, error) {
 	if key == "" {
 		return "", ErrEmptyKey
 	}
-
 	value, exists := s.data[key]
 	if !exists {
 		return "", ErrKeyNotExists
