@@ -8,19 +8,21 @@ import (
 )
 
 func main() {
-	s := CreateStore()
-	encrypted, err := SetKeyWithEncryption(s, "a", "hey you can see me")
+	main_store := CreateStore()
+	encrypted, err := SetKeyWithEncryption(main_store, "a", "hey you can see me")
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 	fmt.Println(encrypted)
+	main_store.Report()
 }
 
-func CreateStore() store.Storer {
+func CreateStore() *MetricsMiddleware {
 	keyValueStore := kv.NewStore(20)
 	logger := NewLoggingMiddleware(keyValueStore)
-	return logger
+	metrics := NewMetricsMiddleware(logger)
+	return metrics
 }
 
 func SetKeyWithEncryption(store store.Storer, key, val string) (string, error) {

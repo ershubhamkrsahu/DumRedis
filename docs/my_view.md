@@ -29,3 +29,7 @@ I moved the regular and TTL stores into separate packages and defined a shared `
 ## Logging middleware
 
 I added logging middleware around the key-value store so operations such as get, set, delete, key listing, and length checks are logged while the middleware still satisfies the shared store interface.
+
+## Store metrics
+
+I added middleware that counts store operations and read misses, measures average get and set latency, and prints a metrics report from the example program.
